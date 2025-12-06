@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Manager</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Projects</h1>
+      <button id="create-project-btn" class="primary-btn">+ New Project</button>
+    </header>
+    
+    <div id="project-list" class="project-list">
+      <!-- Projects will be injected here -->
+      <div class="empty-state">No projects saved yet.</div>
+    </div>
+  </div>
+
+  <!-- Templates -->
+  <template id="project-item-template">
+    <div class="project-item">
+      <div class="project-info">
+        <span class="project-name"></span>
+        <span class="project-meta"></span>
+      </div>
+      <div class="project-actions">
+        <button class="action-btn switch-btn" title="Switch to this project">▶</button>
+        <button class="action-btn update-btn" title="Update with current state">💾</button>
+        <button class="action-btn delete-btn" title="Delete project">🗑</button>
+      </div>
+    </div>
+  </template>
+
+  <script src="popup.js" type="module"></script>
+</body>
+</html>

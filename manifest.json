@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Project Manager",
+  "version": "1.0",
+  "description": "Manage your browser windows and tabs as Projects.",
+  "permissions": [
+    "tabs",
+    "storage",
+    "windows"
+  ],
+  "action": {
+    "default_popup": "popup/popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
