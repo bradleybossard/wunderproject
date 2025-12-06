@@ -1,18 +1,40 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Project Manager</title>
   <link rel="stylesheet" href="popup.css">
 </head>
+
 <body>
   <div class="container">
     <header>
       <h1>Projects</h1>
-      <button id="create-project-btn" class="primary-btn">+ New Project</button>
+      <button id="save-window-btn" class="primary-btn">+ Save Window</button>
     </header>
-    
+
+    <div id="save-options" class="save-options hidden">
+      <div class="option-group">
+        <h3>New Project</h3>
+        <div class="input-group">
+          <input type="text" id="new-project-name" placeholder="Project Name">
+          <button id="create-confirm-btn" class="secondary-btn">Create</button>
+        </div>
+      </div>
+      <div class="divider">OR</div>
+      <div class="option-group">
+        <h3>Add to Existing</h3>
+        <div class="input-group">
+          <select id="existing-project-select">
+            <option value="" disabled selected>Select Project</option>
+          </select>
+          <button id="add-confirm-btn" class="secondary-btn">Add</button>
+        </div>
+      </div>
+    </div>
+
     <div id="project-list" class="project-list">
       <!-- Projects will be injected here -->
       <div class="empty-state">No projects saved yet.</div>
@@ -36,4 +58,5 @@
 
   <script src="popup.js" type="module"></script>
 </body>
+
 </html>

@@ -24,12 +24,22 @@ class ProjectManager {
     }
 
     setupEventListeners() {
-        document.getElementById('create-project-btn').addEventListener('click', () => this.handleCreateProject());
+        document.getElementById('save-window-btn').addEventListener('click', () => {
+            document.getElementById('save-options').classList.toggle('hidden');
+        });
+
+        document.getElementById('create-confirm-btn').addEventListener('click', () => this.handleCreateProject());
+        document.getElementById('add-confirm-btn').addEventListener('click', () => this.handleAddWindowToProject());
     }
 
     async handleCreateProject() {
-        const name = prompt('Enter project name:');
-        if (!name) return;
+        const nameInput = document.getElementById('new-project-name');
+        const name = nameInput.value.trim();
+
+        if (!name) {
+            alert('Please enter a project name');
+            return;
+        }
 
         const currentWindow = await chrome.windows.getCurrent({ populate: true });
         const projectData = {
@@ -52,6 +62,42 @@ class ProjectManager {
 
         this.projects[projectData.id] = projectData;
         await this.saveProjects();
+
+        // Reset UI
+        nameInput.value = '';
+        document.getElementById('save-options').classList.add('hidden');
+    }
+
+    async handleAddWindowToProject() {
+        const select = document.getElementById('existing-project-select');
+        const projectId = select.value;
+
+        if (!projectId) {
+            alert('Please select a project');
+            return;
+        }
+
+        const project = this.projects[projectId];
+        if (!project) return;
+
+        const currentWindow = await chrome.windows.getCurrent({ populate: true });
+        project.windows.push({
+            state: currentWindow.state,
+            top: currentWindow.top,
+            left: currentWindow.left,
+            width: currentWindow.width,
+            height: currentWindow.height,
+            tabs: currentWindow.tabs.map(tab => ({
+                url: tab.url,
+                active: tab.active,
+                pinned: tab.pinned
+            }))
+        });
+
+        project.updatedAt = Date.now();
+        await this.saveProjects();
+
+        document.getElementById('save-options').classList.add('hidden');
     }
 
     async handleSwitchProject(projectId) {
@@ -144,11 +190,18 @@ class ProjectManager {
         }
 
         const template = document.getElementById('project-item-template');
+        const select = document.getElementById('existing-project-select');
+
+        // Clear existing options except the first one
+        while (select.options.length > 1) {
+            select.remove(1);
+        }
 
         projectIds.forEach(id => {
             const project = this.projects[id];
-            const clone = template.content.cloneNode(true);
 
+            // Populate List
+            const clone = template.content.cloneNode(true);
             clone.querySelector('.project-name').textContent = project.name;
             const tabCount = project.windows.reduce((acc, win) => acc + win.tabs.length, 0);
             const winCount = project.windows.length;
@@ -159,6 +212,12 @@ class ProjectManager {
             clone.querySelector('.delete-btn').addEventListener('click', () => this.handleDeleteProject(id));
 
             list.appendChild(clone);
+
+            // Populate Select
+            const option = document.createElement('option');
+            option.value = id;
+            option.textContent = project.name;
+            select.appendChild(option);
         });
     }
 }
