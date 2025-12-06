@@ -31,23 +31,23 @@ class ProjectManager {
         const name = prompt('Enter project name:');
         if (!name) return;
 
-        const windows = await chrome.windows.getAll({ populate: true });
+        const currentWindow = await chrome.windows.getCurrent({ populate: true });
         const projectData = {
             id: crypto.randomUUID(),
             name,
             createdAt: Date.now(),
-            windows: windows.map(win => ({
-                state: win.state,
-                top: win.top,
-                left: win.left,
-                width: win.width,
-                height: win.height,
-                tabs: win.tabs.map(tab => ({
+            windows: [{
+                state: currentWindow.state,
+                top: currentWindow.top,
+                left: currentWindow.left,
+                width: currentWindow.width,
+                height: currentWindow.height,
+                tabs: currentWindow.tabs.map(tab => ({
                     url: tab.url,
                     active: tab.active,
                     pinned: tab.pinned
                 }))
-            }))
+            }]
         };
 
         this.projects[projectData.id] = projectData;
@@ -108,19 +108,19 @@ class ProjectManager {
 
         if (!confirm(`Update "${project.name}" with current open tabs?`)) return;
 
-        const windows = await chrome.windows.getAll({ populate: true });
-        project.windows = windows.map(win => ({
-            state: win.state,
-            top: win.top,
-            left: win.left,
-            width: win.width,
-            height: win.height,
-            tabs: win.tabs.map(tab => ({
+        const currentWindow = await chrome.windows.getCurrent({ populate: true });
+        project.windows = [{
+            state: currentWindow.state,
+            top: currentWindow.top,
+            left: currentWindow.left,
+            width: currentWindow.width,
+            height: currentWindow.height,
+            tabs: currentWindow.tabs.map(tab => ({
                 url: tab.url,
                 active: tab.active,
                 pinned: tab.pinned
             }))
-        }));
+        }];
 
         project.updatedAt = Date.now();
         await this.saveProjects();
