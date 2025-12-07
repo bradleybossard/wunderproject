@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Details</title>
+    <link rel="stylesheet" href="project-detail.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1 id="project-name">Project Name</h1>
+            <span id="project-date" class="date"></span>
+        </header>
+
+        <div id="window-list" class="window-list">
+            <!-- Windows and tabs will be injected here -->
+        </div>
+    </div>
+
+    <template id="window-template">
+        <div class="window-item">
+            <div class="window-header">
+                <span class="window-title">Window <span class="window-index"></span></span>
+                <span class="tab-count"></span>
+            </div>
+            <div class="tab-list"></div>
+        </div>
+    </template>
+
+    <template id="tab-template">
+        <div class="tab-item">
+            <img class="tab-favicon" src="" alt="">
+            <a class="tab-link" href="" target="_blank"></a>
+        </div>
+    </template>
+
+    <script src="project-detail.js" type="module"></script>
+</body>
+
+</html>

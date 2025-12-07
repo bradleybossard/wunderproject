@@ -54,6 +54,8 @@ class ProjectManager {
                 height: currentWindow.height,
                 tabs: currentWindow.tabs.map(tab => ({
                     url: tab.url,
+                    title: tab.title,
+                    favIconUrl: tab.favIconUrl,
                     active: tab.active,
                     pinned: tab.pinned
                 }))
@@ -89,6 +91,8 @@ class ProjectManager {
             height: currentWindow.height,
             tabs: currentWindow.tabs.map(tab => ({
                 url: tab.url,
+                title: tab.title,
+                favIconUrl: tab.favIconUrl,
                 active: tab.active,
                 pinned: tab.pinned
             }))
@@ -124,6 +128,10 @@ class ProjectManager {
 
             await chrome.windows.create(createData);
         }
+    }
+
+    async handleViewProject(projectId) {
+        chrome.tabs.create({ url: `popup/project-detail.html?projectId=${projectId}` });
     }
 
     async handleDeleteProject(projectId) {
@@ -162,6 +170,7 @@ class ProjectManager {
             clone.querySelector('.project-meta').textContent = `${winCount} window${winCount !== 1 ? 's' : ''}, ${tabCount} tab${tabCount !== 1 ? 's' : ''}`;
 
             clone.querySelector('.switch-btn').addEventListener('click', () => this.handleSwitchProject(id));
+            clone.querySelector('.view-btn').addEventListener('click', () => this.handleViewProject(id));
             clone.querySelector('.delete-btn').addEventListener('click', () => this.handleDeleteProject(id));
 
             list.appendChild(clone);
