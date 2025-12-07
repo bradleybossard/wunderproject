@@ -51,11 +51,8 @@ function renderProject(project) {
             const tabNode = tabTemplate.content.cloneNode(true);
             const link = tabNode.querySelector('.tab-link');
             link.href = tab.url;
-            link.textContent = tab.title || tab.url; // Fallback if title isn't saved, though we usually only saved URL. Wait, did we save title?
+            link.textContent = tab.title || tab.url;
 
-            // Check if we saved title/favIconUrl. In popup.js we only saved url, active, pinned.
-            // We should probably update the save logic to include title and favIconUrl for better UX, 
-            // but for now we'll just show URL.
 
             const img = tabNode.querySelector('.tab-favicon');
             // Use a default icon or try to get one from Google's service if we don't have it
