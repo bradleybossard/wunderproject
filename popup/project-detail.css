@@ -164,28 +164,61 @@ h1 {
     gap: 12px;
     padding: 8px 16px;
     transition: background-color 0.2s;
+
+    .tab-item:hover {
+        background-color: rgba(0, 0, 0, 0.03);
+    }
+
+    .tab-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .tab-content {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        overflow: hidden;
+        flex: 1;
+    }
+
+    .tab-favicon {
+        width: 16px;
+        height: 16px;
+        object-fit: contain;
+    }
+
+    .tab-link {
+        text-decoration: none;
+        color: var(--text-color);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 0.9rem;
+    }
+
+    .tab-link:hover {
+        text-decoration: underline;
+        color: var(--primary-color);
+    }
+
+    .delete-tab-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #999;
+        font-size: 1rem;
+        padding: 0 8px;
+        line-height: 1;
+        transition: color 0.2s;
+    }
+
+    .delete-tab-btn:hover {
+        color: var(--danger-color);
+    }
 }
 
-.tab-item:hover {
-    background-color: rgba(0, 0, 0, 0.03);
-}
-
-.tab-favicon {
-    width: 16px;
-    height: 16px;
-    object-fit: contain;
-}
-
-.tab-link {
-    color: var(--text-color);
-    text-decoration: none;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    flex: 1;
-}
-
-.tab-link:hover {
-    color: var(--primary-color);
-    text-decoration: underline;
-}
+```

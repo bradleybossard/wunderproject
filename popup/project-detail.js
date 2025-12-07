@@ -83,7 +83,7 @@ function renderProject(project) {
 
         const tabList = winNode.querySelector('.tab-list');
 
-        win.tabs.forEach(tab => {
+        win.tabs.forEach((tab, tabIndex) => {
             const tabNode = tabTemplate.content.cloneNode(true);
             const link = tabNode.querySelector('.tab-link');
             link.href = tab.url;
@@ -92,13 +92,34 @@ function renderProject(project) {
 
             const img = tabNode.querySelector('.tab-favicon');
             // Use a default icon or try to get one from Google's service if we don't have it
-            img.src = tab.favIconUrl || `https://www.google.com/s2/favicons?domain=${new URL(tab.url).hostname}&sz=32`;
+            img.src = tab.favIconUrl || `https://www.google.com/s2/favicons?domain=${new URL(tab.url).hostname}`;
+
+            tabNode.querySelector('.delete-tab-btn').addEventListener('click', () => deleteTab(project.id, index, tabIndex));
 
             tabList.appendChild(tabNode);
         });
 
         list.appendChild(winNode);
     });
+}
+
+async function deleteTab(projectId, windowIndex, tabIndex) {
+    const result = await chrome.storage.local.get(STORAGE_KEY);
+    const projects = result[STORAGE_KEY] || {};
+    const project = projects[projectId];
+    if (!project) return;
+
+    const win = project.windows[windowIndex];
+    if (!win) return;
+
+    win.tabs.splice(tabIndex, 1);
+
+    // Optional: If window is empty, could delete window. 
+    // For now, we keep the empty window container as per plan.
+
+    project.updatedAt = Date.now();
+    await chrome.storage.local.set({ [STORAGE_KEY]: projects });
+    renderProject(project);
 }
 
 async function renameWindow(projectId, windowIndex) {
