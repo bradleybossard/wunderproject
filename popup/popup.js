@@ -134,6 +134,29 @@ class ProjectManager {
         chrome.tabs.create({ url: `popup/project-detail.html?projectId=${projectId}` });
     }
 
+    async handleCloseMatchingTabs(projectId) {
+        const project = this.projects[projectId];
+        if (!project) return;
+
+        if (!confirm(`Close all open tabs matching URLs in "${project.name}"?`)) return;
+
+        const projectUrls = new Set();
+        project.windows.forEach(win => {
+            win.tabs.forEach(tab => {
+                projectUrls.add(tab.url);
+            });
+        });
+
+        const tabs = await chrome.tabs.query({});
+        const tabsToClose = tabs.filter(tab => projectUrls.has(tab.url)).map(tab => tab.id);
+
+        if (tabsToClose.length > 0) {
+            await chrome.tabs.remove(tabsToClose);
+        } else {
+            alert('No matching tabs found.');
+        }
+    }
+
     async handleDeleteProject(projectId) {
         if (!confirm('Are you sure you want to delete this project?')) return;
         delete this.projects[projectId];
@@ -171,6 +194,7 @@ class ProjectManager {
 
             clone.querySelector('.switch-btn').addEventListener('click', () => this.handleSwitchProject(id));
             clone.querySelector('.view-btn').addEventListener('click', () => this.handleViewProject(id));
+            clone.querySelector('.close-matching-btn').addEventListener('click', () => this.handleCloseMatchingTabs(id));
             clone.querySelector('.delete-btn').addEventListener('click', () => this.handleDeleteProject(id));
 
             list.appendChild(clone);
