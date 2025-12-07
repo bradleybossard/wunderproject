@@ -102,13 +102,16 @@ class ProjectManager {
 
     async handleSwitchProject(projectId) {
         const project = this.projects[projectId];
+
+        console.log("project = ", project)
         if (!project) return;
 
         // 1. Open new windows
         for (const winData of project.windows) {
             const createData = {
                 url: winData.tabs.map(t => t.url),
-                state: winData.state,
+                //state: winData.state,
+                state: "normal",
                 top: winData.top,
                 left: winData.left,
                 width: winData.width,
@@ -117,59 +120,10 @@ class ProjectManager {
             // Note: 'state' cannot be combined with some other options in some versions, but usually fine.
             // If minimized/maximized, dimensions might be ignored.
 
+            console.log("createData = ", createData)
+
             await chrome.windows.create(createData);
         }
-
-        // 2. Close old windows
-        // We need to get the list of windows *before* we opened the new ones, 
-        // OR we can just close all windows that are NOT the ones we just opened.
-        // However, since we are in a popup, closing the window the popup is attached to might close the popup 
-        // and stop execution if we aren't careful. 
-        // Actually, the popup runs in its own context. If the parent window closes, the popup closes.
-        // So we should probably close the *other* windows, and then maybe the current one last?
-        // Or, simpler: Just close all *other* windows that were open before.
-
-        // A better approach for "Close all existing" is:
-        // Get all current windows.
-        // Open new windows.
-        // Close the old windows.
-        // If the popup is in one of the old windows, it will close. That's expected behavior for "switching context".
-
-        const currentWindows = await chrome.windows.getAll();
-        for (const win of currentWindows) {
-            // Don't close the window if it's the extension's own window (if we were running in a separate window),
-            // but here we are likely in a popup attached to a normal window.
-            // We'll just close them all.
-            try {
-                chrome.windows.remove(win.id);
-            } catch (e) {
-                console.error('Error closing window', e);
-            }
-        }
-    }
-
-    async handleUpdateProject(projectId) {
-        const project = this.projects[projectId];
-        if (!project) return;
-
-        if (!confirm(`Update "${project.name}" with current open tabs?`)) return;
-
-        const currentWindow = await chrome.windows.getCurrent({ populate: true });
-        project.windows = [{
-            state: currentWindow.state,
-            top: currentWindow.top,
-            left: currentWindow.left,
-            width: currentWindow.width,
-            height: currentWindow.height,
-            tabs: currentWindow.tabs.map(tab => ({
-                url: tab.url,
-                active: tab.active,
-                pinned: tab.pinned
-            }))
-        }];
-
-        project.updatedAt = Date.now();
-        await this.saveProjects();
     }
 
     async handleDeleteProject(projectId) {
@@ -208,7 +162,6 @@ class ProjectManager {
             clone.querySelector('.project-meta').textContent = `${winCount} window${winCount !== 1 ? 's' : ''}, ${tabCount} tab${tabCount !== 1 ? 's' : ''}`;
 
             clone.querySelector('.switch-btn').addEventListener('click', () => this.handleSwitchProject(id));
-            clone.querySelector('.update-btn').addEventListener('click', () => this.handleUpdateProject(id));
             clone.querySelector('.delete-btn').addEventListener('click', () => this.handleDeleteProject(id));
 
             list.appendChild(clone);
