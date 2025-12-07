@@ -157,12 +157,6 @@ class ProjectManager {
         }
     }
 
-    async handleDeleteProject(projectId) {
-        if (!confirm('Are you sure you want to delete this project?')) return;
-        delete this.projects[projectId];
-        await this.saveProjects();
-    }
-
     renderProjects() {
         const list = document.getElementById('project-list');
         list.innerHTML = '';
@@ -195,7 +189,6 @@ class ProjectManager {
             clone.querySelector('.switch-btn').addEventListener('click', () => this.handleSwitchProject(id));
             clone.querySelector('.view-btn').addEventListener('click', () => this.handleViewProject(id));
             clone.querySelector('.close-matching-btn').addEventListener('click', () => this.handleCloseMatchingTabs(id));
-            clone.querySelector('.delete-btn').addEventListener('click', () => this.handleDeleteProject(id));
 
             list.appendChild(clone);
 
