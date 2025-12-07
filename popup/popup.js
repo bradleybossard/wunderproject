@@ -79,6 +79,11 @@ class ProjectManager {
             return;
         }
 
+        await this.addCurrentWindowToProject(projectId);
+        document.getElementById('save-options').classList.add('hidden');
+    }
+
+    async addCurrentWindowToProject(projectId) {
         const project = this.projects[projectId];
         if (!project) return;
 
@@ -100,8 +105,6 @@ class ProjectManager {
 
         project.updatedAt = Date.now();
         await this.saveProjects();
-
-        document.getElementById('save-options').classList.add('hidden');
     }
 
     async handleSwitchProject(projectId) {
@@ -187,6 +190,10 @@ class ProjectManager {
             clone.querySelector('.project-meta').textContent = `${winCount} window${winCount !== 1 ? 's' : ''}, ${tabCount} tab${tabCount !== 1 ? 's' : ''}`;
 
             clone.querySelector('.switch-btn').addEventListener('click', () => this.handleSwitchProject(id));
+            clone.querySelector('.add-window-btn').addEventListener('click', async () => {
+                await this.addCurrentWindowToProject(id);
+                // Visual feedback could be nice, but for now just re-render happens via saveProjects
+            });
             clone.querySelector('.view-btn').addEventListener('click', () => this.handleViewProject(id));
             clone.querySelector('.close-matching-btn').addEventListener('click', () => this.handleCloseMatchingTabs(id));
 
