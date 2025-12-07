@@ -29,10 +29,17 @@ function renderProject(project) {
     const winTemplate = document.getElementById('window-template');
     const tabTemplate = document.getElementById('tab-template');
 
+    // Clear existing list before re-rendering
+    list.innerHTML = '';
+
     project.windows.forEach((win, index) => {
         const winNode = winTemplate.content.cloneNode(true);
         winNode.querySelector('.window-index').textContent = index + 1;
         winNode.querySelector('.tab-count').textContent = `${win.tabs.length} tab${win.tabs.length !== 1 ? 's' : ''}`;
+
+        // Actions
+        winNode.querySelector('.launch-btn').addEventListener('click', () => launchWindow(win));
+        winNode.querySelector('.delete-btn').addEventListener('click', () => deleteWindow(project.id, index));
 
         const tabList = winNode.querySelector('.tab-list');
 
@@ -48,11 +55,48 @@ function renderProject(project) {
 
             const img = tabNode.querySelector('.tab-favicon');
             // Use a default icon or try to get one from Google's service if we don't have it
-            img.src = `https://www.google.com/s2/favicons?domain=${new URL(tab.url).hostname}&sz=32`;
+            img.src = tab.favIconUrl || `https://www.google.com/s2/favicons?domain=${new URL(tab.url).hostname}&sz=32`;
 
             tabList.appendChild(tabNode);
         });
 
         list.appendChild(winNode);
     });
+}
+
+async function launchWindow(winData) {
+    const createData = {
+        url: winData.tabs.map(t => t.url),
+        state: winData.state === 'minimized' ? 'normal' : (winData.state || 'normal'), // Avoid minimized if possible or handle carefully
+        top: winData.top,
+        left: winData.left,
+        width: winData.width,
+        height: winData.height
+    };
+
+    try {
+        await chrome.windows.create(createData);
+    } catch (e) {
+        console.error('Error launching window:', e);
+        // Fallback if state/bounds cause issues
+        await chrome.windows.create({ url: createData.url });
+    }
+}
+
+async function deleteWindow(projectId, windowIndex) {
+    if (!confirm('Are you sure you want to delete this window from the project?')) return;
+
+    const result = await chrome.storage.local.get(STORAGE_KEY);
+    const projects = result[STORAGE_KEY] || {};
+    const project = projects[projectId];
+
+    if (!project) return;
+
+    project.windows.splice(windowIndex, 1);
+    project.updatedAt = Date.now();
+
+    await chrome.storage.local.set({ [STORAGE_KEY]: projects });
+
+    // Re-render
+    renderProject(project);
 }

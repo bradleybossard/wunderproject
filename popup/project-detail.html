@@ -23,8 +23,14 @@
     <template id="window-template">
         <div class="window-item">
             <div class="window-header">
-                <span class="window-title">Window <span class="window-index"></span></span>
-                <span class="tab-count"></span>
+                <div class="window-info">
+                    <span class="window-title">Window <span class="window-index"></span></span>
+                    <span class="tab-count"></span>
+                </div>
+                <div class="window-actions">
+                    <button class="action-btn launch-btn" title="Launch Window">🚀</button>
+                    <button class="action-btn delete-btn" title="Delete Window">🗑</button>
+                </div>
             </div>
             <div class="tab-list"></div>
         </div>
