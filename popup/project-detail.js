@@ -60,11 +60,25 @@ function renderProject(project) {
 
     project.windows.forEach((win, index) => {
         const winNode = winTemplate.content.cloneNode(true);
-        winNode.querySelector('.window-index').textContent = index + 1;
+        winNode.querySelector('.window-index').textContent = win.name || (index + 1);
+        // If it's a custom name, maybe we don't want "Window " prefix? 
+        // The HTML has "Window <span class='window-index'></span>".
+        // If I set textContent of window-index to "My Name", it says "Window My Name".
+        // I should probably change the HTML structure or logic to handle this better.
+        // For now, let's just replace the whole title if it's a custom name.
+
+        const titleSpan = winNode.querySelector('.window-title');
+        if (win.name) {
+            titleSpan.textContent = win.name;
+        } else {
+            titleSpan.innerHTML = `Window <span class="window-index">${index + 1}</span>`;
+        }
+
         winNode.querySelector('.tab-count').textContent = `${win.tabs.length} tab${win.tabs.length !== 1 ? 's' : ''}`;
 
         // Actions
         winNode.querySelector('.launch-btn').addEventListener('click', () => launchWindow(win));
+        winNode.querySelector('.rename-btn').addEventListener('click', () => renameWindow(project.id, index));
         winNode.querySelector('.delete-btn').addEventListener('click', () => deleteWindow(project.id, index));
 
         const tabList = winNode.querySelector('.tab-list');
@@ -85,6 +99,23 @@ function renderProject(project) {
 
         list.appendChild(winNode);
     });
+}
+
+async function renameWindow(projectId, windowIndex) {
+    const result = await chrome.storage.local.get(STORAGE_KEY);
+    const projects = result[STORAGE_KEY] || {};
+    const project = projects[projectId];
+    if (!project) return;
+
+    const currentName = project.windows[windowIndex].name || `Window ${windowIndex + 1}`;
+    const newName = prompt("Enter new window name:", currentName);
+
+    if (newName !== null) { // Allow empty string to reset to default if desired, or check for empty
+        project.windows[windowIndex].name = newName.trim();
+        project.updatedAt = Date.now();
+        await chrome.storage.local.set({ [STORAGE_KEY]: projects });
+        renderProject(project);
+    }
 }
 
 async function launchWindow(winData) {
