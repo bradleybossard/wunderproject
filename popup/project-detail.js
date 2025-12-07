@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderProject(project);
 
     document.getElementById('launch-project-btn').addEventListener('click', () => launchProject(project));
+    document.getElementById('close-matching-btn').addEventListener('click', () => closeMatchingTabs(project));
     document.getElementById('delete-project-btn').addEventListener('click', () => deleteProject(projectId));
 });
 
@@ -107,6 +108,26 @@ async function deleteWindow(projectId, windowIndex) {
 async function launchProject(project) {
     for (const win of project.windows) {
         await launchWindow(win);
+    }
+}
+
+async function closeMatchingTabs(project) {
+    if (!confirm('Are you sure you want to close all currently open tabs that match URLs in this project?')) return;
+
+    const projectUrls = new Set();
+    project.windows.forEach(win => {
+        win.tabs.forEach(tab => {
+            projectUrls.add(tab.url);
+        });
+    });
+
+    const tabs = await chrome.tabs.query({});
+    const tabsToClose = tabs.filter(tab => projectUrls.has(tab.url)).map(tab => tab.id);
+
+    if (tabsToClose.length > 0) {
+        await chrome.tabs.remove(tabsToClose);
+    } else {
+        alert('No matching tabs found.');
     }
 }
 
