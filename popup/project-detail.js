@@ -19,6 +19,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     renderProject(project);
+
+    document.getElementById('launch-project-btn').addEventListener('click', () => launchProject(project));
+    document.getElementById('delete-project-btn').addEventListener('click', () => deleteProject(projectId));
 });
 
 function renderProject(project) {
@@ -99,4 +102,24 @@ async function deleteWindow(projectId, windowIndex) {
 
     // Re-render
     renderProject(project);
+}
+
+async function launchProject(project) {
+    for (const win of project.windows) {
+        await launchWindow(win);
+    }
+}
+
+async function deleteProject(projectId) {
+    if (!confirm('Are you sure you want to delete this entire project?')) return;
+
+    const result = await chrome.storage.local.get(STORAGE_KEY);
+    const projects = result[STORAGE_KEY] || {};
+
+    delete projects[projectId];
+
+    await chrome.storage.local.set({ [STORAGE_KEY]: projects });
+
+    // Close the tab
+    window.close();
 }
