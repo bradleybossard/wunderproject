@@ -29,7 +29,6 @@ class ProjectManager {
         });
 
         document.getElementById('create-confirm-btn').addEventListener('click', () => this.handleCreateProject());
-        document.getElementById('add-confirm-btn').addEventListener('click', () => this.handleAddWindowToProject());
     }
 
     async handleCreateProject() {
@@ -67,19 +66,6 @@ class ProjectManager {
 
         // Reset UI
         nameInput.value = '';
-        document.getElementById('save-options').classList.add('hidden');
-    }
-
-    async handleAddWindowToProject() {
-        const select = document.getElementById('existing-project-select');
-        const projectId = select.value;
-
-        if (!projectId) {
-            alert('Please select a project');
-            return;
-        }
-
-        await this.addCurrentWindowToProject(projectId);
         document.getElementById('save-options').classList.add('hidden');
     }
 
@@ -172,12 +158,6 @@ class ProjectManager {
         }
 
         const template = document.getElementById('project-item-template');
-        const select = document.getElementById('existing-project-select');
-
-        // Clear existing options except the first one
-        while (select.options.length > 1) {
-            select.remove(1);
-        }
 
         projectIds.forEach(id => {
             const project = this.projects[id];
@@ -192,18 +172,11 @@ class ProjectManager {
             clone.querySelector('.switch-btn').addEventListener('click', () => this.handleSwitchProject(id));
             clone.querySelector('.add-window-btn').addEventListener('click', async () => {
                 await this.addCurrentWindowToProject(id);
-                // Visual feedback could be nice, but for now just re-render happens via saveProjects
             });
             clone.querySelector('.view-btn').addEventListener('click', () => this.handleViewProject(id));
             clone.querySelector('.close-matching-btn').addEventListener('click', () => this.handleCloseMatchingTabs(id));
 
             list.appendChild(clone);
-
-            // Populate Select
-            const option = document.createElement('option');
-            option.value = id;
-            option.textContent = project.name;
-            select.appendChild(option);
         });
     }
 }
