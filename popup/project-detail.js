@@ -19,11 +19,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     renderProject(project);
+    setupNavigation(projectId, projects);
 
     document.getElementById('launch-project-btn').addEventListener('click', () => launchProject(project));
     document.getElementById('close-matching-btn').addEventListener('click', () => closeMatchingTabs(project));
     document.getElementById('delete-project-btn').addEventListener('click', () => deleteProject(projectId));
 });
+
+function setupNavigation(currentId, projects) {
+    const sortedIds = Object.keys(projects).sort((a, b) => projects[b].createdAt - projects[a].createdAt);
+    const currentIndex = sortedIds.indexOf(currentId);
+
+    if (currentIndex === -1) return;
+
+    const prevIndex = (currentIndex - 1 + sortedIds.length) % sortedIds.length;
+    const nextIndex = (currentIndex + 1) % sortedIds.length;
+
+    const prevId = sortedIds[prevIndex];
+    const nextId = sortedIds[nextIndex];
+
+    document.getElementById('prev-project-btn').addEventListener('click', () => {
+        window.location.search = `?projectId=${prevId}`;
+    });
+
+    document.getElementById('next-project-btn').addEventListener('click', () => {
+        window.location.search = `?projectId=${nextId}`;
+    });
+}
 
 function renderProject(project) {
     document.getElementById('project-name').textContent = project.name;
