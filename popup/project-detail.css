@@ -225,6 +225,7 @@ h1 {
 /* TODO Section Styles */
 .todo-section {
     margin-top: 32px;
+    margin-bottom: 32px;
     background-color: var(--item-bg);
     border-radius: 8px;
     border: 1px solid var(--border-color);
