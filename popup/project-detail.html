@@ -12,7 +12,24 @@
 
 <body>
     <div class="container">
-        <header>
+        <div class="global-header">
+            <div class="settings-container">
+                <button id="settings-btn" class="action-btn settings-btn" title="Settings">
+                    <span class="material-symbols-outlined">settings</span>
+                </button>
+                <div id="settings-dropdown" class="settings-dropdown hidden">
+                    <button id="export-json-btn" class="dropdown-item">
+                        <span class="material-symbols-outlined">download</span> Export JSON
+                    </button>
+                    <button id="import-json-btn" class="dropdown-item">
+                        <span class="material-symbols-outlined">upload</span> Import JSON
+                    </button>
+                    <input type="file" id="import-file-input" accept=".json" style="display: none;">
+                </div>
+            </div>
+        </div>
+
+        <header class="project-header">
             <div class="header-content">
                 <button id="prev-project-btn" class="nav-btn" title="Previous Project">❮</button>
                 <div class="project-title-container">
@@ -21,20 +38,6 @@
                 </div>
                 <button id="next-project-btn" class="nav-btn" title="Next Project">❯</button>
                 <div class="header-actions">
-                    <div class="settings-container">
-                        <button id="settings-btn" class="action-btn settings-btn" title="Settings">
-                            <span class="material-symbols-outlined">settings</span>
-                        </button>
-                        <div id="settings-dropdown" class="settings-dropdown hidden">
-                            <button id="export-json-btn" class="dropdown-item">
-                                <span class="material-symbols-outlined">download</span> Export JSON
-                            </button>
-                            <button id="import-json-btn" class="dropdown-item">
-                                <span class="material-symbols-outlined">upload</span> Import JSON
-                            </button>
-                            <input type="file" id="import-file-input" accept=".json" style="display: none;">
-                        </div>
-                    </div>
                     <button id="launch-project-btn" class="action-btn launch-btn" title="Launch Project">
                         <span class="material-symbols-outlined">open_in_new</span>
                     </button>
