@@ -45,6 +45,7 @@ class ProjectManager {
             id: crypto.randomUUID(),
             name,
             createdAt: Date.now(),
+            updatedAt: Date.now(),
             windows: [{
                 state: currentWindow.state,
                 top: currentWindow.top,
@@ -129,7 +130,11 @@ class ProjectManager {
         const list = document.getElementById('project-list');
         list.innerHTML = '';
 
-        const projectIds = Object.keys(this.projects).sort((a, b) => this.projects[b].createdAt - this.projects[a].createdAt);
+        const projectIds = Object.keys(this.projects).sort((a, b) => {
+            const timeA = this.projects[a].updatedAt || this.projects[a].createdAt;
+            const timeB = this.projects[b].updatedAt || this.projects[b].createdAt;
+            return timeB - timeA;
+        });
 
         if (projectIds.length === 0) {
             list.innerHTML = '<div class="empty-state">No projects saved yet.</div>';
