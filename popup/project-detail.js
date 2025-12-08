@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const settingsDropdown = document.getElementById('settings-dropdown');
     const exportBtn = document.getElementById('export-json-btn');
     const importBtn = document.getElementById('import-json-btn');
+    const closeAllMatchingBtn = document.getElementById('close-all-matching-btn');
     const fileInput = document.getElementById('import-file-input');
 
     settingsBtn.addEventListener('click', (e) => {
@@ -58,6 +59,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     importBtn.addEventListener('click', () => {
         fileInput.click();
+        settingsDropdown.classList.add('hidden');
+    });
+
+    closeAllMatchingBtn.addEventListener('click', () => {
+        closeAllMatchingTabsGlobal();
         settingsDropdown.classList.add('hidden');
     });
 
@@ -358,6 +364,36 @@ async function importProjects(file) {
         }
     };
     reader.readAsText(file);
+}
+
+async function closeAllMatchingTabsGlobal() {
+    if (!confirm('Are you sure you want to close ALL open tabs that match URLs in ANY of your projects?')) return;
+
+    const result = await chrome.storage.local.get(STORAGE_KEY);
+    const projects = result[STORAGE_KEY] || {};
+    const allUrls = new Set();
+
+    Object.values(projects).forEach(project => {
+        if (project.windows) {
+            project.windows.forEach(win => {
+                if (win.tabs) {
+                    win.tabs.forEach(tab => {
+                        allUrls.add(tab.url);
+                    });
+                }
+            });
+        }
+    });
+
+    const tabs = await chrome.tabs.query({});
+    const tabsToClose = tabs.filter(tab => allUrls.has(tab.url)).map(tab => tab.id);
+
+    if (tabsToClose.length > 0) {
+        await chrome.tabs.remove(tabsToClose);
+        alert(`Closed ${tabsToClose.length} matching tabs.`);
+    } else {
+        alert('No matching tabs found across any projects.');
+    }
 }
 
 
