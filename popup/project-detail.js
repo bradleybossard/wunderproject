@@ -24,6 +24,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('launch-project-btn').addEventListener('click', () => launchProject(project));
     document.getElementById('close-matching-btn').addEventListener('click', () => closeMatchingTabs(project));
     document.getElementById('delete-project-btn').addEventListener('click', () => deleteProject(projectId));
+
+    // TODO Listeners
+    document.getElementById('add-todo-btn').addEventListener('click', () => addTodo(projectId));
+    document.getElementById('new-todo-input').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') addTodo(projectId);
+    });
 });
 
 function setupNavigation(currentId, projects) {
@@ -101,6 +107,8 @@ function renderProject(project) {
 
         list.appendChild(winNode);
     });
+
+    renderTodos(project);
 }
 
 async function deleteTab(projectId, windowIndex, tabIndex) {
@@ -214,4 +222,81 @@ async function deleteProject(projectId) {
 
     // Close the tab
     window.close();
+}
+
+function renderTodos(project) {
+    const list = document.getElementById('todo-list');
+    list.innerHTML = '';
+    const template = document.getElementById('todo-item-template');
+    const todos = project.todos || [];
+
+    todos.forEach((todo, index) => {
+        const node = template.content.cloneNode(true);
+        const item = node.querySelector('.todo-item');
+        const checkbox = node.querySelector('.todo-checkbox');
+        const text = node.querySelector('.todo-text');
+        const deleteBtn = node.querySelector('.delete-todo-btn');
+
+        text.textContent = todo.text;
+        checkbox.checked = todo.completed;
+
+        if (todo.completed) {
+            item.classList.add('completed');
+        }
+
+        checkbox.addEventListener('change', () => toggleTodo(project.id, index));
+        deleteBtn.addEventListener('click', () => deleteTodo(project.id, index));
+
+        list.appendChild(node);
+    });
+}
+
+async function addTodo(projectId) {
+    const input = document.getElementById('new-todo-input');
+    const text = input.value.trim();
+
+    if (!text) return;
+
+    const result = await chrome.storage.local.get(STORAGE_KEY);
+    const projects = result[STORAGE_KEY] || {};
+    const project = projects[projectId];
+    if (!project) return;
+
+    if (!project.todos) {
+        project.todos = [];
+    }
+
+    project.todos.push({ text, completed: false });
+    project.updatedAt = Date.now();
+
+    await chrome.storage.local.set({ [STORAGE_KEY]: projects });
+
+    input.value = '';
+    renderTodos(project);
+}
+
+async function toggleTodo(projectId, index) {
+    const result = await chrome.storage.local.get(STORAGE_KEY);
+    const projects = result[STORAGE_KEY] || {};
+    const project = projects[projectId];
+    if (!project || !project.todos) return;
+
+    project.todos[index].completed = !project.todos[index].completed;
+    project.updatedAt = Date.now();
+
+    await chrome.storage.local.set({ [STORAGE_KEY]: projects });
+    renderTodos(project);
+}
+
+async function deleteTodo(projectId, index) {
+    const result = await chrome.storage.local.get(STORAGE_KEY);
+    const projects = result[STORAGE_KEY] || {};
+    const project = projects[projectId];
+    if (!project || !project.todos) return;
+
+    project.todos.splice(index, 1);
+    project.updatedAt = Date.now();
+
+    await chrome.storage.local.set({ [STORAGE_KEY]: projects });
+    renderTodos(project);
 }

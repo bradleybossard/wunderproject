@@ -26,6 +26,19 @@
             </div>
         </header>
 
+        <div class="todo-section">
+            <div class="todo-header">
+                <h2>Project TODOs</h2>
+            </div>
+            <div class="todo-input-group">
+                <input type="text" id="new-todo-input" placeholder="Add a new task...">
+                <button id="add-todo-btn" class="primary-btn">Add</button>
+            </div>
+            <ul id="todo-list" class="todo-list">
+                <!-- TODO items will be injected here -->
+            </ul>
+        </div>
+
         <div id="window-list" class="window-list">
             <!-- Windows and tabs will be injected here -->
         </div>
@@ -55,6 +68,16 @@
                 <a href="#" class="tab-link" target="_blank"></a>
             </div>
             <button class="delete-tab-btn" title="Delete Tab">🗑</button>
+        </li>
+    </template>
+
+    <template id="todo-item-template">
+        <li class="todo-item">
+            <label class="todo-label">
+                <input type="checkbox" class="todo-checkbox">
+                <span class="todo-text"></span>
+            </label>
+            <button class="delete-todo-btn" title="Delete Task">×</button>
         </li>
     </template>
 
