@@ -25,10 +25,20 @@ class ProjectManager {
 
     setupEventListeners() {
         document.getElementById('save-window-btn').addEventListener('click', () => {
-            document.getElementById('save-options').classList.toggle('hidden');
+            const saveOptions = document.getElementById('save-options');
+            saveOptions.classList.toggle('hidden');
+            if (!saveOptions.classList.contains('hidden')) {
+                document.getElementById('new-project-name').focus();
+            }
         });
 
         document.getElementById('create-confirm-btn').addEventListener('click', () => this.handleCreateProject());
+
+        document.getElementById('new-project-name').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                this.handleCreateProject();
+            }
+        });
     }
 
     async handleCreateProject() {
