@@ -196,6 +196,13 @@ h1 {
   background-color: rgba(128, 128, 128, 0.1);
 }
 
+.material-symbols-outlined {
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .delete-btn:hover {
   color: var(--danger-color);
 }

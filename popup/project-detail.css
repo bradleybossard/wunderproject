@@ -142,6 +142,13 @@ h1 {
     transition: background-color 0.2s;
     color: var(--text-color);
     opacity: 0.7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.material-symbols-outlined {
+    font-size: 20px;
 }
 
 .action-btn:hover {
@@ -161,177 +168,175 @@ h1 {
 .tab-item {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 12px;
     padding: 8px 16px;
     transition: background-color 0.2s;
+    border-bottom: 1px solid #eee;
+}
 
-    .tab-item:hover {
-        background-color: rgba(0, 0, 0, 0.03);
-    }
+.tab-item:hover {
+    background-color: rgba(0, 0, 0, 0.03);
+}
 
-    .tab-item {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 4px 0;
-        border-bottom: 1px solid #eee;
-    }
+.tab-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+    flex: 1;
+}
 
-    .tab-content {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        overflow: hidden;
-        flex: 1;
-    }
+.tab-favicon {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+}
 
-    .tab-favicon {
-        width: 16px;
-        height: 16px;
-        object-fit: contain;
-    }
+.tab-link {
+    text-decoration: none;
+    color: var(--text-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.9rem;
+}
 
-    .tab-link {
-        text-decoration: none;
-        color: var(--text-color);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        font-size: 0.9rem;
-    }
+.tab-link:hover {
+    text-decoration: underline;
+    color: var(--primary-color);
+}
 
-    .tab-link:hover {
-        text-decoration: underline;
-        color: var(--primary-color);
-    }
+.delete-tab-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #999;
+    font-size: 1rem;
+    padding: 0 8px;
+    line-height: 1;
+    transition: color 0.2s;
+}
 
-    .delete-tab-btn {
-        background: none;
-        border: none;
-        cursor: pointer;
-        color: #999;
-        font-size: 1rem;
-        padding: 0 8px;
-        line-height: 1;
-        transition: color 0.2s;
-    }
+.delete-tab-btn:hover {
+    color: var(--danger-color);
+}
 
-    .delete-tab-btn:hover {
-        color: var(--danger-color);
-    }
+/* TODO Section Styles */
+.todo-section {
+    margin-top: 32px;
+    background-color: var(--item-bg);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    padding: 16px;
+}
 
-    /* TODO Section Styles */
-    .todo-section {
-        margin-top: 32px;
-        background-color: var(--item-bg);
-        border-radius: 8px;
-        border: 1px solid var(--border-color);
-        padding: 16px;
-    }
+.todo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
 
-    .todo-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 16px;
-    }
+.todo-header h2 {
+    margin: 0;
+    font-size: 1.2rem;
+}
 
-    .todo-header h2 {
-        margin: 0;
-        font-size: 1.2rem;
-    }
+.todo-input-group {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
 
-    .todo-input-group {
-        display: flex;
-        gap: 8px;
-        margin-bottom: 16px;
-    }
+#new-todo-input {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+}
 
-    #new-todo-input {
-        flex: 1;
-        padding: 8px;
-        border: 1px solid var(--border-color);
-        border-radius: 4px;
-        background-color: var(--bg-color);
-        color: var(--text-color);
-    }
+.primary-btn {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
 
-    .primary-btn {
-        background-color: var(--primary-color);
-        color: white;
-        border: none;
-        padding: 8px 16px;
-        border-radius: 4px;
-        cursor: pointer;
-    }
+.secondary-btn {
+    background-color: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
 
-    .secondary-btn {
-        background-color: transparent;
-        border: 1px solid var(--border-color);
-        color: var(--text-color);
-        padding: 4px 8px;
-        border-radius: 4px;
-        cursor: pointer;
-        font-size: 0.85rem;
-    }
+.todo-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
 
-    .todo-list {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-    }
+.todo-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-color);
+}
 
-    .todo-item {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 8px 0;
-        border-bottom: 1px solid var(--border-color);
-    }
+.todo-item:last-child {
+    border-bottom: none;
+}
 
-    .todo-item:last-child {
-        border-bottom: none;
-    }
+.todo-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    cursor: pointer;
+}
 
-    .todo-label {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex: 1;
-        cursor: pointer;
-    }
+.todo-checkbox {
+    width: 16px;
+    height: 16px;
+}
 
-    .todo-checkbox {
-        width: 16px;
-        height: 16px;
-    }
+.todo-text {
+    font-size: 0.95rem;
+}
 
-    .todo-text {
-        font-size: 0.95rem;
-    }
+.todo-item.completed .todo-text {
+    text-decoration: line-through;
+    opacity: 0.6;
+}
 
-    .todo-item.completed .todo-text {
-        text-decoration: line-through;
-        opacity: 0.6;
-    }
+.delete-todo-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #999;
+    font-size: 1.2rem;
+    padding: 0 8px;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
 
-    .delete-todo-btn {
-        background: none;
-        border: none;
-        cursor: pointer;
-        color: #999;
-        font-size: 1.2rem;
-        padding: 0 8px;
-        opacity: 0;
-        transition: opacity 0.2s;
-    }
+.todo-item:hover .delete-todo-btn {
+    opacity: 1;
+}
 
-    .todo-item:hover .delete-todo-btn {
-        opacity: 1;
-    }
+.delete-todo-btn:hover {
+    color: var(--danger-color);
+}
 
-    .delete-todo-btn:hover {
-        color: var(--danger-color);
-    }
-
-    ```
+```
