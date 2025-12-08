@@ -30,6 +30,43 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('new-todo-input').addEventListener('keypress', (e) => {
         if (e.key === 'Enter') addTodo(projectId);
     });
+
+    // Settings & Data Management
+    const settingsBtn = document.getElementById('settings-btn');
+    const settingsDropdown = document.getElementById('settings-dropdown');
+    const exportBtn = document.getElementById('export-json-btn');
+    const importBtn = document.getElementById('import-json-btn');
+    const fileInput = document.getElementById('import-file-input');
+
+    settingsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        settingsDropdown.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', () => {
+        if (!settingsDropdown.classList.contains('hidden')) {
+            settingsDropdown.classList.add('hidden');
+        }
+    });
+
+    settingsDropdown.addEventListener('click', (e) => e.stopPropagation());
+
+    exportBtn.addEventListener('click', () => {
+        exportProjects();
+        settingsDropdown.classList.add('hidden');
+    });
+
+    importBtn.addEventListener('click', () => {
+        fileInput.click();
+        settingsDropdown.classList.add('hidden');
+    });
+
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            importProjects(e.target.files[0]);
+        }
+        e.target.value = ''; // Reset input
+    });
 });
 
 function setupNavigation(currentId, projects) {
@@ -261,7 +298,6 @@ async function addTodo(projectId) {
     const projects = result[STORAGE_KEY] || {};
     const project = projects[projectId];
     if (!project) return;
-
     if (!project.todos) {
         project.todos = [];
     }
@@ -274,6 +310,56 @@ async function addTodo(projectId) {
     input.value = '';
     renderTodos(project);
 }
+
+async function exportProjects() {
+    const result = await chrome.storage.local.get(STORAGE_KEY);
+    const projects = result[STORAGE_KEY] || {};
+    const dataStr = JSON.stringify(projects, null, 2);
+    const blob = new Blob([dataStr], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `projects_backup_${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+async function importProjects(file) {
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+        try {
+            const importedProjects = JSON.parse(e.target.result);
+            if (typeof importedProjects !== 'object' || importedProjects === null) {
+                alert('Invalid JSON file.');
+                return;
+            }
+
+            // Merge logic: For now, we'll just merge by ID. 
+            // If ID exists, overwrite? Or maybe prompt?
+            // Let's overwrite for simplicity as per "Import" usually implies restoring.
+            // Or better, merge: keep existing if not in import, add/overwrite from import.
+
+            const result = await chrome.storage.local.get(STORAGE_KEY);
+            const currentProjects = result[STORAGE_KEY] || {};
+
+            const mergedProjects = { ...currentProjects, ...importedProjects };
+
+            await chrome.storage.local.set({ [STORAGE_KEY]: mergedProjects });
+
+            alert('Projects imported successfully!');
+            location.reload(); // Reload to show changes
+
+        } catch (err) {
+            console.error('Error parsing JSON:', err);
+            alert('Error parsing JSON file.');
+        }
+    };
+    reader.readAsText(file);
+}
+
 
 async function toggleTodo(projectId, index) {
     const result = await chrome.storage.local.get(STORAGE_KEY);
